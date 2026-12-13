@@ -31,4 +31,4 @@ Note on R(1, 12): repdigits.html states Bruno Curfs' R(1, n) formula "for n > 12
 but the same formula works at n = 12 (with one "+ 1" term in the exponent and
 an extra "* 1"), so there is no gap at R(1, 12).
 
-C++ source code is available on request.
+Source code and verifier: https://github.com/0xahzam/friedman-numbers

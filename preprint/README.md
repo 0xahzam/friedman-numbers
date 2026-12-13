@@ -20,6 +20,7 @@ rm -f paper.aux paper.log paper.out
 @misc{Khan:FriedmanNumbers2026,
   author = {Ahzam Khan},
   title = {{New results and errata on Friedman numbers}},
+  howpublished = {\url{https://github.com/0xahzam/friedman-numbers}},
   year = {2026},
   month = {December}
 }

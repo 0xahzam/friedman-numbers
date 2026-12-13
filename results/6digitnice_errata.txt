@@ -35,4 +35,4 @@
        * 7-digit Friedman numbers is listed as 114,445 instead of 114,455
          (the count in 7digit.txt before the 38 new additions reported separately).
 
-C++ source code is available on request.
+Source code and verifier: https://github.com/0xahzam/friedman-numbers
