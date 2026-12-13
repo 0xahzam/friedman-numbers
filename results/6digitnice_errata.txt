@@ -1,0 +1,38 @@
+# 6-digit nice Friedman numbers (Unsolved Problem #4): search summary and errata
+# References: https://erich-friedman.github.io/mathmagic/unsolved.html (#4)
+#             https://erich-friedman.github.io/mathmagic/0800/6digitnice.html
+#             https://erich-friedman.github.io/mathmagic/0800.html
+#             https://oeis.org/A080035
+
+1. Search of all 900,000 six-digit integers (100000..999999):
+   I searched all six-digit integers across:
+     - Exact 128-bit rational arithmetic with arbitrary unary minus
+     - Fractional exponents yielding rationals
+     - Symbolic prime-factorized multiplicative radicals and intermediate powers
+       above 2^128
+     - Separate checks ruling out 3+3 huge-power differences above 2^128, huge
+       near-power roots (a^k +/- d)^(1/q), real additive radicals, and
+       Gaussian or Eisenstein complex powers
+
+   The search recovers all 541 entries in 6digitnice.html with 0 missed and
+   0 new. This confirms Max Thrasher's completeness result on Unsolved
+   Problem #4 and matches OEIS A080035 (https://oeis.org/A080035/a080035_1.txt),
+   where 3 + 11 + 93 + 541 = 648 terms. Exotic cases outside multiplicative
+   radicals, such as iterated irrational-exponent towers, remain unchecked.
+
+   Rule-variant checks:
+     - Allowing leading zeros (such as 05 = 5): 0 new numbers.
+     - Allowing 0^0 = 1 (non-standard): 1 additional number,
+       470600 = 4 * ((7 + 0)^6 + 0^0).
+
+2. Minor errata on 6digitnice.html and 0800.html:
+   - In 6digitnice.html, the entry for 419904 reads "419904 = 4 * (9 + 9 + 0)^4",
+     omitting the digit 1. A valid expression is:
+       419904 = 4 * 1 * (9 + 9 + 0)^4
+   - In 6digitnice.html, 117644 appears before 117643.
+   - In the summary table on 0800.html:
+       * 6-digit nice Friedman numbers is listed as 530 instead of 541.
+       * 7-digit Friedman numbers is listed as 114,445 instead of 114,455
+         (the count in 7digit.txt before the 38 new additions reported separately).
+
+C++ source code is available on request.

@@ -1,0 +1,237 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{bookmark}
+
+\newcommand{\efurl}[2]{\href{https://erich-friedman.github.io/mathmagic/#1}{\texttt{#2}}}
+\newcommand{\oeisA}[1]{\href{https://oeis.org/#1}{OEIS~#1}}
+
+\setlist[enumerate]{itemsep=3pt,topsep=5pt}
+\setlist[itemize]{itemsep=3pt,topsep=5pt}
+\emergencystretch=2em
+\clubpenalty=10000
+\widowpenalty=10000
+
+\hypersetup{
+  pdftitle={New results and errata on Friedman numbers},
+  pdfauthor={Ahzam Khan},
+}
+
+\title{New results and errata on Friedman numbers}
+\author{Ahzam Khan}
+\date{December 13, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We report exact-arithmetic searches on four Friedman number problems from Erich Friedman's August 2000 \emph{Math Magic} page~\cite{Friedman0800} and Unsolved Problem~\#4~\cite{FriedmanUnsolved}.
+For 7-digit nice Friedman numbers, we find 129 omissions in \efurl{0800/7digitnice.txt}{7digitnice.txt} (38 also absent from \efurl{0800/7digit.txt}{7digit.txt}) and 27 floating-point errors that split into 5 invalid entries and 22 broken formulas, bringing the total from 3,591 to 3,715.
+We also compute the next 14 terms of the 2-different-digit Friedman sequence within 128-bit rationals, verify all 9 base-10 minimal repdigit records and $R(3,10) = 3333333333$ in that same domain, and confirm Max Thrasher's completeness result on \efurl{0800/6digitnice.html}{6digitnice.html} while recording minor errata.
+\end{abstract}
+
+\section{Method and verification}
+
+All searches follow the standard conventions: no leading zeros in multi-digit concatenations, no $0^0$, and unary minus permitted on any subexpression.
+Because every value $v$ reachable on a digit block appears together with $-v$, the C++ solvers store only unsigned reduced rationals $p/q \ge 0$ with $\gcd(p,q)=1$ and $p,q < 2^{128}$.
+We refer to this domain below as \emph{128-bit rationals}; it omits irrational intermediates and intermediate numerators or denominators at least $2^{128}$.
+Rational-valued fractional powers $(p/q)^{r/s}$ with $\gcd(r,s)=1$ are verified via exact integer $s$-th roots of $p$ and $q$, and top-level splits use meet-in-the-middle lookup.
+For 6-digit nice numbers and the 5 disputed 7-digit entries, a second solver represents irrational roots and powers above $2^{128}$ as exact prime factorizations $\prod p_i^{e_i}$ with $e_i \in \mathbb{Q}$.
+
+In \efurl{0800/7digitnice.txt}{7digitnice.txt}, 34 existing entries assume tight unary-minus precedence, where $-a^b$ means $(-a)^b$, as in $1310720 = (1+3)^{-1^0+7}\cdot 20$.
+Under standard precedence, $-a^b$ means $-(a^b)$.
+Every formula contributed here wraps unary minus on powers as $-(a^b)$, so both conventions yield the same integer.
+A separate Python verifier checked all 151 new or replacement 7-digit formulas, all 14 two-digit formulas, and all 3,715 entries of the combined 7-digit nice list using exact \texttt{Fraction} arithmetic and symbolic multiplicative radicals.
+
+\section{7-digit nice Friedman numbers}
+
+A 128-bit rational search over all integers from 1,000,000 to 9,999,999 against \efurl{0800/7digitnice.txt}{7digitnice.txt} (3,591 entries) and \efurl{0800/7digit.txt}{7digit.txt} (114,455 entries) found 129 omitted 7-digit nice Friedman numbers (\texttt{7digitnice\_additions\_129.txt}).
+Thirty-eight of these are also absent from \efurl{0800/7digit.txt}{7digit.txt} (Table~\ref{tab:new38} and \texttt{7digit\_additions\_38.txt}).
+Removing the 5 invalid entries below brings the 7-digit nice total from 3,591 to 3,715.
+
+\begin{table}[ht!]
+\centering
+\caption{All 38 new 7-digit nice Friedman numbers missing from both \efurl{0800/7digitnice.txt}{7digitnice.txt} and \efurl{0800/7digit.txt}{7digit.txt}.}
+\label{tab:new38}
+\footnotesize
+\begin{tabular}{@{}rl@{\hspace{1.8em}}rl@{}}
+\toprule
+$N$ & Exact nice expression & $N$ & Exact nice expression \\
+\midrule
+1092592 & $(109^{2} - 5) \times 92$ & 3938200 & $((3 \times 9)^{3} + 8) \times 200$ \\
+1275408 & $(1 + (-2 + 7)^{5}) \times 408$ & 4377500 & $(4 \times 3^{7} + 7) \times 500$ \\
+1285000 & $(1 + 2^{8}) \times 5000$ & 4668800 & $(4 + 6^{6} / 8) \times 800$ \\
+1555200 & $(1^{5} + 5)^{5} \times 200$ & 4855285 & $(-4 + (8 - 5)^{5})^{2} \times 85$ \\
+1558900 & $(-1 + 5) \times (5^{8} - 900)$ & 4922050 & $49^{2} \times 2050$ \\
+1572696 & $((1 - 5) \times 7 + (-2 + 6)^{9}) \times 6$ & 4976595 & $(4 / ((9 - 7) \times 6)^{-5} - 9) \times 5$ \\
+1678808 & $(-(1^{6}) + 7)^{8} - 808$ & 5092545 & $509 \times ((2 \times 5)^{4} + 5)$ \\
+2086384 & $208 \times 6 + 38^{4}$ & 5668699 & $-5 + 6 \times 6 \times 8 \times (-6 + 9)^{9}$ \\
+2091045 & $209 \times (10^{4} + 5)$ & 5764785 & $-5 \times 7 + 6 \times 4 + 7^{8} - 5$ \\
+2097076 & $(-(2^{0}) + 9)^{7} - (0 + 76)$ & 5764788 & $-5 + (7 - 6)^{4} \times (7^{8} - 8)$ \\
+2097587 & $(-(2^{0}) + 9)^{7} + 5 \times 87$ & 5764797 & $5 + (-7 + (-6 + 4 + 7^{9} / 7))$ \\
+2963840 & $(((-2 + 9) \times 6)^{3} + 8) \times 40$ & 5803236 & $(-5 + 803^{2}) \times (3 + 6)$ \\
+3240125 & $(3 + 2 \times 401)^{2} \times 5$ & 6455000 & $(6^{4} - 5) \times 5000$ \\
+3290724 & $(32 + 907^{2}) \times 4$ & 6754002 & $(-6 + 7^{5}) \times (400 + 2)$ \\
+3650103 & $3^{6} \times (5010 - 3)$ & 6756408 & $-6 + 7^{5} \times (-6 + 408)$ \\
+3685000 & $(3^{6} + 8) \times 5000$ & 7022457 & $702^{2} / (4 / 57)$ \\
+3885600 & $(3^{8} - 85) \times 600$ & 8066448 & $806 \times ((6 + 4)^{4} + 8)$ \\
+3934200 & $(3^{9} - 3 \times 4) \times 200$ & 8957944 & $-8 + 9 \times (5 + 7)^{9 - 4} \times 4$ \\
+3937200 & $(3 + 9 / 3^{-7}) \times 200$ & 9841500 & $9^{8 - 4} \times 1500$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Twenty-seven published formulas in \efurl{0800/7digitnice.txt}{7digitnice.txt} fail under exact evaluation.
+Floating-point arithmetic rounded small negative powers such as $6^{-8}$ and $9^{-7}$ to $0$, and nested powers such as $4^{7^{-16}}$ and $7^{5^{-512}}$ to $1$.
+For 5 of these numbers, searches across 128-bit rationals, 4,096-bit rationals, and multiplicative radicals found no alternate nice expression, though additive radicals and nested irrational exponents remain unchecked (Table~\ref{tab:fp5}).
+All five stay valid non-nice Friedman numbers in \efurl{0800/7digit.txt}{7digit.txt}.
+The other 22 numbers are valid nice Friedman numbers; Table~\ref{tab:err22} lists exact replacements.
+
+\begin{table}[ht!]
+\centering
+\caption{The 5 invalid entries in \efurl{0800/7digitnice.txt}{7digitnice.txt} (Part A of \texttt{7digitnice\_errata\_27.txt}).}
+\label{tab:fp5}
+\footnotesize
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$N$ & Published formula & Exact value & Error \\
+\midrule
+6835927 & \texttt{6\textasciicircum{}-8-(3-5\textasciicircum{}9)/2*7} & $6835927 + 6^{-8}$ & $+1/1679616 \approx 5.95\times 10^{-7}$ \\
+8397568 & \texttt{-8\textasciicircum{}3+9\textasciicircum{}-7+5/6\textasciicircum{}-8} & $8397568 + 9^{-7}$ & $+1/4782969 \approx 2.09\times 10^{-7}$ \\
+9765595 & \texttt{9\textasciicircum{}-7-6*5+5\textasciicircum{}9*5} & $9765595 + 9^{-7}$ & $+1/4782969 \approx 2.09\times 10^{-7}$ \\
+9765619 & \texttt{9\textasciicircum{}-7-6+5/(6-1)\textasciicircum{}-9} & $9765619 + 9^{-7}$ & $+1/4782969 \approx 2.09\times 10^{-7}$ \\
+9765631 & \texttt{9\textasciicircum{}-7+6+5\textasciicircum{}(6+3+1)} & $9765631 + 9^{-7}$ & $+1/4782969 \approx 2.09\times 10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht!]
+\centering
+\caption{The 22 broken formulas in \efurl{0800/7digitnice.txt}{7digitnice.txt} and exact replacements (Part B of \texttt{7digitnice\_errata\_27.txt}).}
+\label{tab:err22}
+\footnotesize
+\begin{tabular}{@{}rll@{}}
+\toprule
+$N$ & Published formula & Exact replacement \\
+\midrule
+1679618 & \texttt{1+6\textasciicircum{}7\textasciicircum{}-9+(6\textasciicircum{}-1)\textasciicircum{}-8} & $1 + (-6 + 7)^{9} + 6^{1 \times 8}$ \\
+1679623 & \texttt{1+6+7\textasciicircum{}-9+6\textasciicircum{}2\textasciicircum{}3} & $1 + 6^{-7 + 9 + 6} + 2 \times 3$ \\
+1679669 & \texttt{-1+(6\textasciicircum{}7+9)*6+6\textasciicircum{}-9} & $-1 + 6^{-7 + 9 + 6} + 6 \times 9$ \\
+1889568 & \texttt{(1\textasciicircum{}8+8+9)\textasciicircum{}5+6\textasciicircum{}-8} & $1 \times 8 \times 8 / (9^{-5} \times (-6 + 8))$ \\
+3764768 & \texttt{(3\textasciicircum{}7)\textasciicircum{}-6+4/7\textasciicircum{}-6*8} & $3 / ((-(7^{-6}) / 4 + 7^{-6}) / 8)$ \\
+4782961 & \texttt{4*(7\textasciicircum{}-8-2)+9\textasciicircum{}(6+1)} & $-4 \times (-7 + 8) \times 2 + 9^{6 + 1}$ \\
+4782969 & \texttt{4\textasciicircum{}(7\textasciicircum{}8)\textasciicircum{}-2*(9\textasciicircum{}6*9)} & $(-4 + 7)^{-8 + (-2 + 9 + 6 + 9)}$ \\
+4782970..4782979 & \texttt{4\textasciicircum{}(7\textasciicircum{}8)\textasciicircum{}-2+9\textasciicircum{}7+$d$} & $4 + 7 - 8 - 2 + 9^7 + d$ \;($d \in \{0,\dots,9\}$) \\
+4782997 & \texttt{4*7+(8\textasciicircum{}2)\textasciicircum{}-9+9\textasciicircum{}7} & $-4 + 7 + 8 \times 2 + 9 + 9^{7}$ \\
+5859378 & \texttt{(-5+8)*(5\textasciicircum{}9+3\textasciicircum{}-7\textasciicircum{}-8)} & $-5 + 8 + 5^{9} \times 3^{-7 + 8}$ \\
+7529536 & \texttt{(7\textasciicircum{}5\textasciicircum{}-2\textasciicircum{}9-5*3)\textasciicircum{}6} & $(-7 + 5 \times 2 + 9 + 5 - 3)^{6}$ \\
+8869743 & \texttt{8\textasciicircum{}-8+(69*(7-4))\textasciicircum{}3} & $8 + (-8 + (69 \times (7 - 4))^{3})$ \\
+9765625 & \texttt{((9\textasciicircum{}(7\textasciicircum{}6)\textasciicircum{}-5-6)\textasciicircum{}-2)\textasciicircum{}-5} & $(-9 - 7 \times 6 + 56)^{2 \times 5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{2-different-digit Friedman numbers}
+
+On \efurl{0800.html}{0800.html}, the sequence of Friedman numbers with two distinct digits stops at 699966.
+For each of the 45 unordered digit pairs $\{a,b\}$, we built tables $V[c_a][c_b]$ of 128-bit rationals reachable using $c_a$ copies of $a$ and $c_b$ copies of $b$ ($c_a + c_b \le 5$), then tested all 7- and 8-digit candidates by meet-in-the-middle peeling.
+Table~\ref{tab:twodig} lists the 14 solutions: 1 seven-digit term and 13 eight-digit terms, of which 9 are nice (\texttt{two\_digit\_friedman\_7\_8.txt}).
+
+\begin{table}[ht!]
+\centering
+\caption{All 7- and 8-digit Friedman numbers with 2 distinct digits within 128-bit rationals.}
+\label{tab:twodig}
+\scriptsize
+\begin{tabular}{@{}rlc@{\hspace{1.2em}}rlc@{}}
+\toprule
+$N$ & Exact expression & Nice & $N$ & Exact expression & Nice \\
+\midrule
+9999991 & $-9 + (9 + 1)^{9 - (9 + 9) / 9}$ & No & 99999919 & $9 \times (-9 + (9 + 9 / 9)^{9 - 1} / 9)$ & Yes \\
+11333311 & $(1 + 1 + 3 \times 33)^{3} \times 11$ & Yes & 99999955 & $-9 \times 5 + (99 + 9 / 9)^{9 - 5}$ & No \\
+33999933 & $33 \times (9 + (-9 / 9 + 93))^{3}$ & Yes & 99999988 & $(-9 - 99) / 9 + (9 + 9 - 8)^{8}$ & Yes \\
+83883883 & $(8 - 3) \times 8^{8} - (-3 + 8 + 8)^{3}$ & Yes & 99999989 & $-(9 + 9) / 9 + (9 + 9 / 9)^{8} - 9$ & Yes \\
+84884444 & $-4 + (-4 + 8^{4}) \times (8 + (8 + 4)^{4})$ & No & 99999991 & $9 - (9 + 9) + (9 + 9 / 9)^{9 - 1}$ & Yes \\
+84884448 & $(-4 + 8^{4}) \times (8 + (8 + 4)^{8 - 4})$ & No & 99999995 & $(9 + 9 / 9)^{9} / (9 + 9 / 9) - 5$ & Yes \\
+99999889 & $-999 / 9 + (9 + 9 - 8)^{8}$ & No & 99999998 & $-99 / 9 + 9 + (9 + 9 / 9)^{8}$ & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Base-10 repdigit Friedman numbers}
+
+Let $R(d,n)$ denote the $n$-digit repdigit of $d$'s, and let $V[k]$ hold all 128-bit rationals built from $k$ copies of $d$.
+When $n \le 2K$, every binary expression tree on $n$ leaves either splits into two subtrees of size at most $K$, or has a child of size at most $n - K - 1$ that peels off by inverting $+, -, \times, /,$ and exponentiation.
+The solver built $V[k]$ up to $K = 10$ for $d=1$ (142,770 values), $K = 9$ for $d=4$ (2,833,323 values) and $d=6$ (2,562,865 values), and $K = 8$ for $d \in \{2,3,5,7,8,9\}$ (142K to 421K values).
+Within 128-bit rationals, no shorter repdigit exists below any of the 9 records on \efurl{0800/repdigits.html}{repdigits.html}~\cite{FriedmanRepdigits}, and Bruno Curfs' conjectured non-Friedman repdigit $R(3,10) = 3333333333$ has no solution (Table~\ref{tab:repdigits}).
+His $R(1,n)$ formula on \efurl{0800/repdigits.html}{repdigits.html} is stated for $n > 12$, though it works at $n = 12$ too.
+
+\begin{table}[ht!]
+\centering
+\caption{Base-10 repdigit search bounds within 128-bit rationals (\texttt{repdigit\_optimality.txt}).}
+\label{tab:repdigits}
+\footnotesize
+\begin{tabular}{@{}ccccl@{}}
+\toprule
+Digit $d$ & Current record $n$ & Table limit $K$ & Checked impossible & Sanity check \\
+\midrule
+1 & 11 & 10 & $1 \le n \le 10$ & $R(1,11)$ recovered \\
+2 & 14 & 8  & $1 \le n \le 13$ & not run \\
+3 & 9  & 8  & $1 \le n \le 8$ and $n = 10$ & $R(3,9)$ recovered \\
+4 & 15 & 9  & $1 \le n \le 14$ & $R(4,15)$ recovered \\
+5 & 10 & 8  & $1 \le n \le 9$  & $R(5,10)$ recovered \\
+6 & 16 & 9  & $1 \le n \le 15$ & not run \\
+7 & 14 & 8  & $1 \le n \le 13$ & not run \\
+8 & 14 & 8  & $1 \le n \le 13$ & not run \\
+9 & 8  & 8  & $1 \le n \le 7$  & $R(9,8)=99999999$ recovered \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{6-digit nice Friedman numbers and errata}
+
+A search of all 900,000 six-digit integers across 128-bit rationals, fractional exponents, symbolic multiplicative radicals, and intermediate powers above $2^{128}$ recovered all 541 entries in \efurl{0800/6digitnice.html}{6digitnice.html} with 0 missed and 0 new.
+Separate checks ruled out differences of two 3-digit powers above $2^{128}$ (623 canonical powers have minimum adjacent log gap above 0.00417), near-power roots $(a^k \pm d)^{1/q}$ for $d \le 99$, real additive radicals, and Gaussian or Eisenstein complex powers.
+This confirms Max Thrasher's completeness result on Unsolved Problem~\#4~\cite{FriedmanUnsolved} and matches \oeisA{A080035}~\cite{OEISA080035} (3, 11, 93, and 541 terms of lengths 3 to 6; 648 total).
+
+\begin{itemize}
+\item Allowing leading zeros adds 0 numbers. Allowing $0^0 = 1$ adds 1 number, $470600 = 4 \times ((7 + 0)^6 + 0^0)$, which is absent from \efurl{0800/6digit.txt}{6digit.txt}.
+\item In \efurl{0800/6digitnice.html}{6digitnice.html}, the entry for 419904 reads $4 \times (9 + 9 + 0)^4$ and omits the digit 1 (fix: $4 \times 1 \times (9 + 9 + 0)^4$). Also, 117644 appears before 117643.
+\item The summary table on \efurl{0800.html}{0800.html} still lists 530 six-digit nice Friedman numbers instead of 541, and 114,445 seven-digit Friedman numbers instead of 114,455 before the 38 additions in Table~\ref{tab:new38}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{Friedman0800}
+Erich Friedman,
+\emph{Problem of the Month (August 2000): Friedman numbers},
+Math Magic,
+\url{https://erich-friedman.github.io/mathmagic/0800.html}.
+
+\bibitem{FriedmanUnsolved}
+Erich Friedman,
+\emph{Unsolved Problems from Math Magic}, Problem~\#4,
+\url{https://erich-friedman.github.io/mathmagic/unsolved.html}.
+
+\bibitem{FriedmanRepdigits}
+Erich Friedman,
+\emph{Repdigit Friedman numbers},
+Math Magic,
+\url{https://erich-friedman.github.io/mathmagic/0800/repdigits.html}.
+
+\bibitem{OEISA080035}
+OEIS Foundation Inc.,
+\emph{Nice Friedman numbers},
+The On-Line Encyclopedia of Integer Sequences,
+\url{https://oeis.org/A080035}.
+
+\end{thebibliography}
+
+\end{document}

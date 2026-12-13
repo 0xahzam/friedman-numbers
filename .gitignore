@@ -1,0 +1,17 @@
+# Compiled binaries and root build directory
+/build/
+*.o
+*.out
+
+# LaTeX auxiliary files
+*.aux
+*.log
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Python and OS artifacts
+__pycache__/
+*.pyc
+.DS_Store

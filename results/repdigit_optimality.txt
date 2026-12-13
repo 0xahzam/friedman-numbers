@@ -1,0 +1,34 @@
+# Base-10 repdigit Friedman numbers: 128-bit rational search and R(3, 10) check
+# Reference: https://erich-friedman.github.io/mathmagic/0800/repdigits.html
+
+I ran a centroid-peeled meet-in-the-middle search over all expressions whose
+intermediate values are exact rationals with numerator and denominator below
+2^128. The search allows arbitrary unary minus, exact rational division, and
+rational-valued fractional exponents, with no leading zeros and no 0^0. It
+omits irrational intermediates and intermediate values at least 2^128.
+
+1. Bruno Curfs' open conjecture on repdigits.html:
+   No expression exists in this 128-bit exact rational search space for
+   R(3, 10) = 3333333333.
+
+2. Minimal lengths for digits 1..9 on repdigits.html:
+   In the same search space, no shorter base-10 repdigit Friedman number
+   exists below the current record for any digit d = 1..9:
+
+   Digit | Current record | Checked impossible (128-bit exact rationals)
+   ------+----------------+-------------------------------------------------------
+     1   |       11       | n = 1..10  (V[1..10] exact; R(1,11) recovered)
+     2   |       14       | n = 1..13  (V[1..8] and centroid peeling)
+     3   |        9       | n = 1..8 and n = 10  (V[1..8] and peeling; R(3,9) recovered)
+     4   |       15       | n = 1..14  (V[1..9] and peeling; R(4,15) recovered)
+     5   |       10       | n = 1..9   (V[1..8] and peeling; R(5,10) recovered)
+     6   |       16       | n = 1..15  (V[1..9] and centroid peeling)
+     7   |       14       | n = 1..13  (V[1..8] and centroid peeling)
+     8   |       14       | n = 1..13  (V[1..8] and centroid peeling)
+     9   |        8       | n = 1..7   (V[1..8] exact; R(9,8) = 99999999 recovered)
+
+Note on R(1, 12): repdigits.html states Bruno Curfs' R(1, n) formula "for n > 12",
+but the same formula works at n = 12 (with one "+ 1" term in the exponent and
+an extra "* 1"), so there is no gap at R(1, 12).
+
+C++ source code is available on request.
