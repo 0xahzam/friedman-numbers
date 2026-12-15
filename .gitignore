@@ -1,5 +1,6 @@
-# Compiled binaries and root build directory
+# Compiled binaries and build directories
 /build/
+/target/
 *.o
 *.out
 

@@ -1,24 +1,30 @@
-CXX      := clang++
-CXXFLAGS := -O3 -std=c++20 -pthread -Wall -Wextra -Wpedantic -Wshadow
-BUILD    := build
+CARGO     := cargo
+RUSTFLAGS ?= -C target-cpu=native
+BUILD     := build
+RELEASE   := target/release
 
-BINS := $(BUILD)/nice_7digit $(BUILD)/nice_6digit $(BUILD)/two_digit $(BUILD)/repdigits
-HDRS := $(wildcard src/common/*.hpp)
+SEARCH_BINS := nice_7digit nice_6digit two_digit repdigits
+ALL_BINS    := $(SEARCH_BINS) density-audit
+RS_SRCS     := Cargo.toml Cargo.lock $(wildcard src/*.rs src/bin/*.rs)
 
 .PHONY: all verify test paper papers density-check density-audit clean
 
-all: $(BINS)
+all: $(addprefix $(BUILD)/,$(SEARCH_BINS))
 
 $(BUILD):
 	mkdir -p $(BUILD)
 
-$(BUILD)/%: src/%.cpp $(HDRS) | $(BUILD)
-	$(CXX) $(CXXFLAGS) $< -o $@
+$(RELEASE)/%: $(RS_SRCS)
+	RUSTFLAGS="$(RUSTFLAGS)" $(CARGO) build --release --bin $*
+
+$(BUILD)/%: $(RELEASE)/% | $(BUILD)
+	cp $< $@
 
 verify:
 	python3 src/verify.py
 
 test: $(BUILD)/nice_7digit $(BUILD)/nice_6digit
+	RUSTFLAGS="$(RUSTFLAGS)" $(CARGO) test --release
 	./$(BUILD)/nice_7digit --radical
 	./$(BUILD)/nice_6digit --selftest
 	python3 src/verify.py
@@ -37,14 +43,9 @@ papers/%.pdf: papers/build/%.tex papers/build/paperstyle.sty
 density-check:
 	python3 src/density/check.py --cross-check
 
-$(BUILD)/density-audit: src/density/audit.cpp | $(BUILD)
-	$(CXX) $(CXXFLAGS) -fsanitize=undefined,unsigned-integer-overflow -fno-sanitize-recover=all \
-		-isystem "$$(pkg-config --variable=includedir gmpxx)" $< \
-		$$(pkg-config --cflags-only-other --libs gmpxx) -o $@
-
 density-audit: $(BUILD)/density-audit
 	./$(BUILD)/density-audit > $(BUILD)/density-audit.txt
 	python3 src/density/check.py --cross-check --audit $(BUILD)/density-audit.txt
 
 clean:
-	rm -rf $(BUILD)
+	rm -rf $(BUILD) target

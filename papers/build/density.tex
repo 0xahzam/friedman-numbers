@@ -19,11 +19,10 @@
 \maketitle
 
 \begin{abstract}
-We prove that nice Friedman numbers have natural density one in each
-base from 5 through 10. Following Brand, we seek a string of \(d\) digits
-that represents more than \(b^d\) integers in base \(b\). We construct
-nested expressions on the same digits, prove that their values are
-distinct and verify the count by a finite calculation.
+We give an elementary proof that nice Friedman numbers have density one
+in bases 5 through 10. By counting nested expressions with distinct values
+on a single digit string, we bound the number of exceptions even when
+division is forbidden.
 \end{abstract}
 
 A Friedman number is a positive integer that equals an expression using
@@ -33,10 +32,11 @@ We allow parentheses, the four arithmetic
 operations, exponentiation and unary minus. Adjacent digits may form
 a numeral without leading zeros. At least one binary operation is required.
 
-Erich Friedman asked in \emph{Math Magic} whether Friedman numbers have
-density one~\cite{friedman}. Brand proved this in every base~\cite{brand}.
-For nice Friedman numbers he proved it in bases 2, 3 and 4 and left
-base ten open~\cite[Section~1 and Theorem~2]{nice}.
+Brand proved density one for Friedman numbers in every base~\cite{brand}
+and for nice Friedman numbers in bases 2, 3 and 4~\cite[Theorem~2]{nice}.
+We treat bases 5 through 10. The key step is to construct a family of
+expressions for which the final value determines every choice made
+in building the expression.
 
 \begin{theorem}\label{thm}
 For \(5\le b\le10\), let \(F_b(N)\) count the positive integers up to \(N\)
@@ -47,8 +47,9 @@ values, exact divisions and positive integer exponents. Then
 \]
 \end{theorem}
 The same limit holds for all nice Friedman numbers by comparison.
+Section~\ref{extensions} shows that the limit still holds without division.
 
-\section{A sufficient condition for density one}
+\section{The counting criterion}
 There are \(b^d\) strings of \(d\) digits in base \(b\), counting leading
 zeros. Can one such string represent more than \(b^d\) distinct integers?
 
@@ -65,31 +66,31 @@ satisfies
 \end{equation}
 then \(\frac{F_b(N)}{N}\to1\).
 \end{lemma}
-Section~\ref{density} proves the lemma. Sections~\ref{poly} and~\ref{sep}
-construct expressions with distinct values. Sections~\ref{count}
-and~\ref{calc} count them to establish~\eqref{goal}.
+We prove this criterion in Section~\ref{density} and establish~\eqref{goal}
+in Sections~\ref{poly}--\ref{calc}.
 
-\section{Why one string suffices}\label{density}
-Brand's infix method counts positions where a fixed digit block
-guarantees a Friedman expression~\cite[Sections~4--6]{infixmethod}.
-His criterion uses tuples~\cite[Section~2]{nice}. We use the individual
-values in \(\Span(w)\), including perfect powers, and bound the exceptions.
+\section{From counting to density}\label{density}
+Brand's infix method counts positions where a digit block guarantees a
+Friedman expression~\cite[Sections~4--6]{infixmethod}. We repeat the
+string \(w\) to form such a block and use the values in \(\Span(w)\)
+to specify its possible positions.
 
 \begin{proof}[Proof of Lemma~\ref{infix}]
 Fix \(S\subseteq\Span(w)\) of size \(M>b^d\). Let \(s\) be the value of
 \(w\), \(r=2^h\) for \(h\ge1\) and \(\ell=rd\). Repeating \(w\) \(r\) times
 gives the geometric sum \(s(1+b^d+\cdots+b^{(r-1)d})\).
-With a nonempty prefix \(X\) and a suffix of \(k\) digits of value \(Y\),
+With a nonempty prefix \(X\) and a suffix of \(k\ge1\) digits of value \(Y\),
 the whole number is therefore
 \[
        \left(X b^\ell + s\,\frac{b^\ell-1}{b^d-1}\right)b^k+Y.
 \]
-Read \(X,Y\) as numerals, adding any initial zeros of \(Y\) separately.
+Read \(X,Y\) as numerals, adding each leading zero of the suffix separately.
 The middle block must supply everything else, including \(k\).
 
-\paragraph{Encoding positions.}
-To obtain \(M^n\) positions from \(n\) copies, use one value \(a_i\in S\)
-per copy in the tower \(k=a_1^{\,a_2^{\,\cdot^{\,\cdot^{\,a_n^\tau}}}}\).
+\paragraph{Power towers.}
+Choose one \(a_i\in S\) per copy. To encode \(M^n\) positions, form a
+power tower with top exponent \(\tau\). Set \(k_{n+1}=\tau\) and
+\(k_i=a_i^{k_{i+1}}\) for \(i=n,\ldots,1\), and take \(k=k_1\).
 For \(u=\min S,\ v=\max S\) choose \(\rho>\log v/\log u\) and a fixed
 integer \(\tau\ge2\) so large that \((u^\rho/v)^\tau>\rho\) and
 \((a/a')^\tau>\rho\) for all \(a>a'\) in \(S\).
@@ -104,7 +105,7 @@ including \(\tau\), use \(O(h)\) copies. Use exactly the remaining
 \(n=r-O(\log r)\) copies for the tower bases. Division is exact since
 \(s>0\) and \(d\mid\ell\).
 
-\paragraph{Counting exceptions.}
+\paragraph{Exceptional set.}
 Grouping by residue modulo \(\ell\) gives at least \(M^n/\ell\) disjoint
 blocks in one class. At lengths greater than \(L=\ell+\max k\), these
 blocks lie below the leading digit. They are independent, each matching
@@ -112,7 +113,7 @@ with probability \(b^{-\ell}\). Since one match suffices, the fraction of
 exceptions is at most
 \[
  (1-b^{-\ell})^{M^n/\ell}\le\exp\!\left(-\frac{M^n}{\ell b^\ell}\right),
- \qquad \log\frac{M^n}{\ell b^\ell}=r\log(M/b^d)-O(\log r).
+ \qquad \log\frac{M^n}{\ell b^\ell}=r\log\frac{M}{b^d}-O(\log r).
 \]
 
 Since \(M>b^d\), this bound tends to zero as \(r\) grows. To bound
@@ -136,7 +137,7 @@ of \(N\). This covers at most \(bN\) integers, so
 since \(\log N>U_{t-2}\log b\) outgrows any fixed exponential in \(t\).
 \end{proof}
 
-\section{Building expressions on the same digits}\label{poly}
+\section{Nested expressions}\label{poly}
 To prove~\eqref{goal}, we nest expressions on a fixed string of digits.
 In decimal, \(\Span(9268)\) contains both
 \((9^2+6)^8=87^8\) and \((9^2-6)^8=75^8\).
@@ -149,7 +150,7 @@ Signs alone give too few choices. We also vary the powers, multipliers
 and shifts. To count the results we must recover these choices from
 the final value.
 
-\paragraph{Allowed steps.}
+\paragraph{Construction.}
 Choose finitely many integers \(a\ge2\) such that no two distinct ones
 have equal positive powers. These exponential bases may differ from
 the numeral base \(b\). With integers \(m\ge1,\ c\in\Z,\ q\ge2\), use
@@ -206,7 +207,7 @@ Removing these maps leaves \(m_E a^k=m'_E\) and \(c_E=c'_E\).
 Neither \(m_E\) nor \(m'_E\) is divisible by \(a\), so \(k=0\).
 \end{proof}
 
-\section{One starting integer for all depths}\label{sep}
+\section{Separation of values}\label{sep}
 If the integer filling the blank grew with the number of steps, its
 digits could erase the gain in~\eqref{goal}. One integer suffices.
 
@@ -216,65 +217,67 @@ such that, for every \(n\ge0\), distinct sequences of \(n\) steps applied
 to \(T\) give distinct values. All intermediate map outputs exceed one.
 \end{lemma}
 \begin{proof}
-Given outputs \(x,y\) at equal depth, apply one more step to each.
-For \(X=H(a^x),\ Y=G(f^y)\), write \(d=\deg H,\ e=\deg G\). Uniformly
-as \(\min(x,y)\to\infty\), the leading coefficients give
+Index the steps by \(i\) and write \(f_i(x)=H_i(a_i^x)\).
+Put \(d_i=\deg H_i\) and \(\lambda_i=d_i\log a_i\). For all large \(x\), the leading term gives
+\(|\log f_i(x)-\lambda_i x|\le C\) with one \(C\) for all steps.
+Let \(\lambda_-,\lambda_+\) be the smallest and largest rates. Set
+\(R=2\lambda_+/\lambda_-\) and \(B=2C+\log R\).
+When the growing terms cancel, only differences of constant terms remain.
+Collect these in
 \[
- \frac{X}{Y}=\frac{\lc H}{\lc G}\exp(dx\log a-ey\log f)(1+o(1)).
+                 K=\{d_p H_i(0)-d_q H_j(0):i,j,p,q\}.
 \]
-For \(a\ne f\), the exponential factor stays bounded away from zero
-and infinity only if \(x/y\) approaches \(e\log f/(d\log a)\). For \(a=f\)
-it suffices to track \(dx-ey\). Let \(p,q\) range over the integers
-from 1 to the largest degree \(D_*\). If the growing terms of \(pX-qY\) cancel, only the
-constant terms remain. Collect these differences and the possible
-limiting ratios over all pairs of steps,
-\[
- K=\{0\}\cup\{pH(0)-qG(0)\},\qquad
- R=\{1\}\cup\{(\lc H/\lc G)a^\delta:a=f,\ \delta\in K\}.
-\]
-Every member of \(R\) is rational. For \(a\ne f\), the ratios
-\(e\log f/(d\log a)\) are irrational by our choice of bases. Take small
-closed intervals around \(R\) and tails near zero and infinity outside
-\([1/(2D_*),2D_*]\). Choose their union \(J\) a positive distance from
-every such irrational ratio, with \(R\) in its interior.
-
-For every pair of histories of equal length, even identical ones, we maintain
+For every pair of values \(x,y\) at the same depth and every \(i,j\),
+we claim that
 \begin{equation}\label{inv}
- x,y\ge T,\quad x/y\in J,\quad
- (px-qy\in K\ \text{or}\ |px-qy|>\Lambda)\quad\text{for all }p,q.
+ |\lambda_i x-\lambda_j y|>B
+ \quad\text{or}\quad
+ a_i=a_j\ \text{ and }\ d_i x-d_j y\in K.
 \end{equation}
-Choose \(\Lambda>\max_{\delta\in K}|\delta|\) after \(J\), then \(T>\max(2,\Lambda)\).
-At \(x=y=T\) this holds since \(1\in R\) and \(0\in K\).
+Indeed, \(\lambda_i/\lambda_j\) is rational only if \(a_i=a_j\), since
+otherwise two distinct bases would have equal positive powers.
+Thus equal rates imply equal bases and degrees. As \(0\in K\),
+\eqref{inv} holds at \(x=y=T\) for all sufficiently large \(T\).
 
-\paragraph{Separated outputs.}
-For \(a\ne f\), the gap between \(J\) and \(e\log f/(d\log a)\) makes
-\(|dx\log a-ey\log f|\) grow at least linearly in \(y\). Thus \(X/Y\)
-lies in a tail for large inputs. Choose \(\Lambda\) large enough for the
-same conclusion if \(a=f\) and \(|dx-ey|>\Lambda\). In either tail,
-\(|pX-qY|>\min(X,Y)>\Lambda\), since the larger output exceeds
-\(2D_*\) times the smaller.
+Assume~\eqref{inv} for \(x,y\) and put \(X=f_i(x),\ Y=f_j(y)\).
+We verify~\eqref{inv} for \(X,Y\) and every pair of next steps \(p,q\).
 
-\paragraph{Comparable outputs.}
-Otherwise \(a=f\) and \(\delta=dx-ey\in K\) by~\eqref{inv}.
-Then \(X/Y\) tends to \((\lc H/\lc G)a^\delta\) in the interior of \(J\).
-Since \(dx=ey+\delta\), setting \(z=a^{y/d}\) makes both outputs
-polynomials in the same variable,
-\begin{equation}\label{polydiff}
-               pX-qY=pH(a^{\delta/d}z^e)-qG(z^d).
-\end{equation}
-If constant, this polynomial has value \(pH(0)-qG(0)\in K\). Otherwise
-its absolute value eventually exceeds \(\Lambda\). Only finitely many
-polynomials occur. Thus we can fix \(T\) so all estimates hold for
-\(x,y\ge T\), each step increases its input and every inner output
-exceeds one. This proves~\eqref{inv} at all depths.
+\paragraph{Case 1.}
+If \(|\lambda_i x-\lambda_j y|>B\), then
+\(|\log X-\log Y|>B-2C=\log R\). The larger of \(X,Y\) therefore exceeds
+\(R\) times the smaller, so \(|\lambda_p X-\lambda_q Y|>\lambda_-\min(X,Y)>B\)
+once \(X,Y\ge T>B/\lambda_-\).
 
-If \(X=Y\), only the second case is possible and~\eqref{polydiff} for
-\(p=q=1\) vanishes identically. Substituting \(z=a^{y/d}u\) gives
-\(H(a^x u^e)=G(a^y u^d)\). Lemma~\ref{unique} gives equal steps and \(x=y\).
-Induction recovers the full sequence.
+\paragraph{Case 2.}
+Otherwise \(a_i=a_j=a\) and \(d_i x-d_j y=\delta\in K\).
+For each such equation admitting integer solutions, fix one solution
+\((x_0,y_0)\). Since \(d_i(x-x_0)=d_j(y-y_0)\), setting
+\(z=a^{(y-y_0)/d_i}\) gives
+\[
+      X=U(z)=H_i(a^{x_0}z^{d_j}),\qquad
+      Y=V(z)=H_j(a^{y_0}z^{d_i}).
+\]
+If \(\lambda_p U-\lambda_q V\) is nonconstant, its absolute value
+eventually exceeds \(B\) as \(z\to\infty\). If it is constant, comparison
+of leading coefficients gives \(\lambda_p/\lambda_q=\lc V/\lc U\in\mathbb Q\),
+since \(x_0,y_0\) are integers.
+Thus \(a_p=a_q\), and dividing by \(\log a_p\) and evaluating the
+constant at zero gives
+\(d_p X-d_q Y=d_p H_i(0)-d_q H_j(0)\in K\).
+
+Only finitely many equations and polynomials occur, and \(z\to\infty\)
+with \(y\) in each case. We can therefore choose \(T\)
+so that all estimates hold for \(x,y\ge T\), every step increases its
+input and all intermediate outputs exceed one. This proves~\eqref{inv}
+at every depth.
+
+Finally, \(X=Y\) forces the small gap case. Taking \(p=q\) shows that
+\(U-V\) must be constant and hence identically zero.
+Lemma~\ref{unique} gives identical steps and \(x_0=y_0\), so \(x=y\).
+Induction recovers the entire sequence.
 \end{proof}
 
-\section{Counting values for one string}\label{count}
+\section{Weighted counting}\label{count}
 We now count the choices that Lemma~\ref{separation} lets us distinguish.
 In decimal we take digits from the outside in, repeating \(975\) on the
 left and \(863\) on the right. Thus the first right digits \(8,6,3\)
@@ -289,7 +292,7 @@ of Theorem~\ref{thm} for every integer \(x\ge2\). Keep one entry per
 tuple \((E,m,c,a)\) or \((P,m,c,q)\) at that state. An entry taking
 \(u,v\) digits advances the state to \((i+u,j+v)\) modulo three.
 
-\paragraph{Weight per step.}
+\paragraph{Weights.}
 Each extra digit multiplies the target in~\eqref{goal} by \(b\).
 Give a map using \(k\) digits weight \(b^{-k}\), so weights multiply
 under composition. At each state, sum the weights in each of the
@@ -336,23 +339,22 @@ by the common path weight \(b^{-(u+v)}\) gives
 \[
              |\Span(w)|\ge b^{u+v}\frac{W^n}{(Ln+1)^2}>b^{u+v+d_T}
 \]
-for large \(n\), since \(W^n\) eventually exceeds the fixed cost
-\(b^{d_T}\) times the quadratic factor \((Ln+1)^2\).
+for large \(n\), since \(W^n\) eventually exceeds \(b^{d_T}(Ln+1)^2\).
 \end{proof}
 
-\section{Verifying the six bases}\label{calc}
-Table~\ref{tab} gives the triples in reading order. Allow the listed powers
-\(a_2,a_3\) of 2 and 3 and any \(a\ge5\) found in the search that is not a
-perfect power. Unique factorization rules out equal powers of distinct bases.
+\section{Proof of Theorem~\ref{thm}}\label{calc}
+Table~\ref{tab} lists the triples in reading order. Allow \(a_2,a_3\) and
+any \(a\ge5\) that is not a perfect power. By unique factorization,
+distinct bases have no common positive power.
 
-\paragraph{Block values.}
+\paragraph{Enumeration.}
 Read each block in written order, reversing the digits taken from the
 right. Include the numeral itself. For every split, combine values \(x,y\)
 of the two parts by \(x+y,|x-y|,xy\) and, if \(x,y\ge2\), \(x^y\).
 Unary minus allows either sign of the difference. At each stage keep
 only values below \(2^{1024}\). Discarding choices gives a lower bound.
 
-\paragraph{Forming a map.}
+\paragraph{Affine maps.}
 Use at most six digits around the blank to form \(mx+c\).
 Start with \(x\). For a positive block value \(z\), extend an expression
 \(U\) by \(z+U,(-z)+U,zU\) on the left or \(U+z,U-z,Uz\) on the right.
@@ -384,25 +386,92 @@ Each map uses at most \(6+7=13\) digits, so multiplying its weight by
 \end{tabular}
 \end{table}
 
-Dividing the last four columns by \(b^{13}\) and substituting
-in~\eqref{weight} gives \(W>1\) in all six bases. Rounding down in base ten,
+Rescaling by \(b^{-13}\) gives \(W>1\) in~\eqref{weight} for each base.
+In decimal, rounding down gives
 \[
       W>0.563+0.774\cdot0.329(1+0.451+0.451^2+0.451^3)>1.007.
 \]
-Lemmas~\ref{countlemma} and~\ref{infix} prove Theorem~\ref{thm}.
-The \href{https://github.com/0xahzam/friedman-numbers}{repository}
-command \verb|make density-audit| reproduces the table. Independent
-Python and C++ calculations agree on all 54 states.
+Lemmas~\ref{infix} and~\ref{countlemma} now give Theorem~\ref{thm}.
 
-\begin{corollary}
+\paragraph{Verification.}
+The \href{https://github.com/0xahzam/friedman-numbers}{repository}
+command \verb|make density-audit| compares the Rust and Python counts
+at all 54 states. They agree in every case.
+Our separate Lean~4 proof of Theorem~\ref{thm} (\texttt{Friedman.density})
+checks that each state's four sums meet the lower bounds in
+Table~\ref{tab}. These checks use \texttt{native\_decide}, which relies
+on the Lean compiler and runtime. The corollaries below have not been
+formalized in full.
+
+\begin{corollary}\label{ratecor}
 For every fixed \(c>0\) and each base in Theorem~\ref{thm},
 \(N-F_b(N)\le N\exp(-\exp(c\log_b^*N))\) for all sufficiently large \(N\).
 \end{corollary}
 \begin{proof}
-Lemma~\ref{countlemma} gives \(|\Span(w)|/b^d\ge W^n/((Ln+1)^2 b^{d_T})\)
-for strings of length \(d=u+v+d_T\). As the lower bound tends to infinity,
-we can choose \(M\) with \(\log(M/b^d)>64c\) and apply~\eqref{rate}.
+The construction in Lemma~\ref{countlemma} makes \(|\Span(w)|/b^d\)
+arbitrarily large. Choose \(w\) and \(M\le|\Span(w)|\) with
+\(\log(M/b^d)>64c\) and apply~\eqref{rate}.
 \end{proof}
+
+\newpage
+\section{Further results}\label{extensions}
+Let \(\Span_0(w)\) consist of the values in \(\Span(w)\) obtainable without
+division. All maps in Section~\ref{calc} avoid division, so the lower
+bound in Lemma~\ref{countlemma} holds for \(\Span_0(w)\) as well.
+
+\begin{corollary}\label{nodiv}
+Theorem~\ref{thm} and Corollary~\ref{ratecor} hold when division is forbidden.
+\end{corollary}
+\begin{proof}
+Fix \(c>0\). As in Corollary~\ref{ratecor}, choose \(w\) of length \(d\)
+with \(M=|\Span_0(w)|>b^{d+1}\exp(64c)\). Prefix \(w\) with \(1\) to
+obtain a block \(v\) of length \(D=d+1\). Multiplying on the left by \(1\)
+preserves all \(M\) values. Writing \(s\) for the numeral \(w\), two copies
+of \(v\) give \(1+s-1\times s=1\). Thus \(2j\) copies still give \(j\).
+
+For \(r=2^h\) copies of \(v\), replace the quotient in Lemma~\ref{infix}
+by the product
+\[
+            \sum_{j=0}^{r-1} b^{Dj}
+              =\prod_{i=0}^{h-1}\bigl(1+b^{D2^i}\bigr).
+\]
+Expanding the product selects each \(j\) once by its binary digits.
+Use \(D\) alone for the first exponent and \(D\cdot 2^i\) for \(i\ge1\).
+Each factor costs \(O(i+1)\) copies, and all exponents are positive.
+Including the other constants and the literal block leaves
+\(n=r-O(h^2)\) copies for the tower bases.
+
+With \(\ell=rD\), the logarithm in Lemma~\ref{infix} is now
+\(r\log(M/b^D)-O((\log r)^2)>32cr\) for large \(r\).
+Since \(n\le r\), the tower height bound is unchanged, so~\eqref{rate} applies.
+\end{proof}
+
+\begin{corollary}\label{decimalgrowth}
+For infinitely many lengths \(d\), some decimal string \(w\) of length
+\(d\) beginning with a nonzero digit satisfies
+\(|\Span_0(w)|>(10.004)^d\).
+\end{corollary}
+\begin{proof}
+Put \(\lambda=10.004\) and \(z=10/\lambda=2500/2501\).
+Replacing \(10^{-k}\) by \(\lambda^{-k}\) multiplies each weight by \(z^k\).
+An \(E\) uses at most 11 digits and a \(P\) at most 13. Since \(z<1\),
+Table~\ref{tab} and~\eqref{weight} bound the new total at each state from below by
+\[
+      W_\lambda=A z^{11}+BC z^{24}
+                \sum_{j=0}^3(Dz^{13})^j>1.00105.
+\]
+Grouping paths as in Lemma~\ref{countlemma} gives, for all large \(n\),
+a string of length \(d=u+v+d_T\) with
+\[
+     |\Span_0(w)|\ge\lambda^{u+v}\frac{W_\lambda^n}{(Ln+1)^2}>\lambda^d.
+\]
+Each step uses at least one digit, so \(d\ge n\).
+\end{proof}
+
+\paragraph{Note.}
+After completing our proof, we learned that Cobos del \'Alamo~\cite{cobos}
+had independently proved density one for nice Friedman numbers in
+bases 5 through 10.
 
 \begin{thebibliography}{9}
 \bibitem{friedman} E. Friedman, \href{https://erich-friedman.github.io/mathmagic/0800.html}{Problem of the Month (August 2000)}, \emph{Math Magic}.
@@ -410,5 +479,7 @@ we can choose \(M\) with \(\log(M/b^d)>64c\) and apply~\eqref{rate}.
 \bibitem{brand} M. Brand, \href{https://doi.org/10.1016/j.dam.2013.05.027}{Friedman numbers have density 1},
 \emph{Discrete Appl. Math.} 161 (2013), 2389--2395.
 \bibitem{infixmethod} M. Brand, \href{https://www.parabola.unsw.edu.au/sites/default/files/2024-03/vol53_no1_1.pdf}{On the density of Friedman numbers}, \emph{Parabola} 53(1) (2017).
+\bibitem{cobos} J. Cobos del \'Alamo, \href{https://doi.org/10.5281/zenodo.25089649}{Orderly Friedman numbers have density 1 in bases 5 to 10},
+paper draft, computations and Lean~4 proof, Zenodo, v0.1.0 (11 December 2026).
 \end{thebibliography}
 \end{document}

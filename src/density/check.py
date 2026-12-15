@@ -179,7 +179,7 @@ if __name__ == "__main__":
     parser.add_argument("--base", type=int, choices=range(5, 11), help="check one base")
     parser.add_argument("--cross-check", action="store_true", help="also peel from the inside")
     parser.add_argument("--verbose", action="store_true", help="print all nine initial phases")
-    parser.add_argument("--audit", type=Path, help="compare every state with audit.cpp output")
+    parser.add_argument("--audit", type=Path, help="compare every state with density-audit output")
     args = parser.parse_args()
     audit = read_audit(args.audit) if args.audit else None
     for case in CASES:

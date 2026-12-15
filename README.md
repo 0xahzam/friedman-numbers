@@ -17,12 +17,12 @@ Run these commands at the repository root.
 | --- | --- |
 | `make papers` | Build both papers with pdfLaTeX. |
 | `make verify` | Check the published corrections and the 3,715 entries with Python. |
-| `make all` | Build the four C++20 [search programs](src/) in `build/`. |
-| `make test` | Run the solver self-tests, check the five disputed entries and run `make verify`. |
+| `make all` | Build the four Rust [search programs](src/bin/) in `build/`. |
+| `make test` | Run unit tests, solver self-tests, check the five disputed entries and run `make verify`. |
 | `make density-check` | Recompute the density table in Python using two recurrences. |
-| `make density-audit` | Compare all 54 cases against the independent C++ calculation. |
+| `make density-audit` | Compare all 54 cases against the independent Rust calculation. |
 
-Use Python 3.9 or later. Both [the formula verifier](src/verify.py) and [the density checker](src/density/check.py) use the standard library. The C++ searches need a C++20 compiler with 128-bit integers. The Makefile uses Clang. The [independent audit](src/density/audit.cpp) also needs GMP and pkg-config.
+Use Python 3.9 or later and a Rust 2024 toolchain. Both [the formula verifier](src/verify.py) and [the density checker](src/density/check.py) use the standard library. The Rust programs have no external C dependencies.
 
 ## Density in bases 5 through 10
 
@@ -38,7 +38,7 @@ State `(0,1)` gives all four minima and retains 269,697 pairs. Read inwards, the
 
 `make density-check` builds the affine pairs twice by removing either the outermost or the innermost operation. It compares the sets for each digit allocation and checks (5.1) with exact fractions. The two recurrences share block values and divisibility tests.
 
-`make density-audit` checks all 54 rows before taking minima. The C++ audit parses words with a `?` for the vacancy and represents each affine function by its values at zero and one. It uses GMP for block values and perfect powers, and a sieve for forbidden multipliers. Overflow checks guard the 64-bit counts. The audit writes `build/density-audit.txt`.
+`make density-audit` checks all 54 rows before taking minima. The [Rust audit](src/bin/density_audit.rs) parses words with a `?` for the vacancy and represents each affine function `m * x + c` by its intercept `c` and slope `m`. It uses fixed-width 1024-bit and 1088-bit integer arithmetic for block values and perfect powers, and a sieve for forbidden multipliers. Checked arithmetic guards the 64-bit counts. The audit writes `build/density-audit.txt`.
 
 ## Search results
 
@@ -52,7 +52,7 @@ The searches compare against [local copies](data/) of Erich Friedman's [Math Mag
 | Two distinct digits | `build/two_digit --digits both` or select `7` or `8` |
 | Repdigits | `build/repdigits --d 9 --maxk 8 --maxn 8` sets the digit, table size in digits and maximum length to check |
 
-The [rational arithmetic](src/common/frac.hpp) stores nonnegative reduced fractions and handles signs separately. It checks fractional powers by exact integer roots. The default rules allow unary minus and exclude leading zeros and $0^0$. The searches skip operations that overflow 128 bits. The [radical arithmetic](src/common/radical.hpp) can also represent products of factors raised to rational powers. Negative search results apply only within the stated limits.
+The [rational arithmetic](src/frac.rs) stores nonnegative reduced fractions and handles signs separately. It checks fractional powers by exact integer roots and caches all base-10 digit substrings up to length 4 across candidates. The default rules allow unary minus and exclude leading zeros and $0^0$. The searches skip operations that overflow 128 bits. The [radical arithmetic](src/radical.rs) can also represent products of factors raised to rational powers. Negative search results apply only within the stated limits.
 
 ### Seven-digit nice numbers
 

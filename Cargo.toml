@@ -1,0 +1,52 @@
+[package]
+name = "friedman-numbers"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+
+[lib]
+name = "friedman_numbers"
+path = "src/lib.rs"
+
+[[bin]]
+name = "nice_7digit"
+path = "src/bin/nice_7digit.rs"
+
+[[bin]]
+name = "nice_6digit"
+path = "src/bin/nice_6digit.rs"
+
+[[bin]]
+name = "two_digit"
+path = "src/bin/two_digit.rs"
+
+[[bin]]
+name = "repdigits"
+path = "src/bin/repdigits.rs"
+
+[[bin]]
+name = "density-audit"
+path = "src/bin/density_audit.rs"
+
+[dependencies]
+rayon = "1"
+rustc-hash = "2"
+smallvec = "1"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+float_arithmetic = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+cast_possible_truncation = "deny"
+cast_possible_wrap = "deny"
+allow_attributes = "deny"
+fn_params_excessive_bools = "deny"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
