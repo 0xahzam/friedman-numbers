@@ -2,10 +2,13 @@
 // Searches all expressions within 128-bit exact rationals for R(d, n) = d..d.
 // Usage: repdigits [--d 1..9] [--maxk K] [--maxn N]
 
+#include "common/cli.hpp"
+#include "common/expression.hpp"
 #include "common/frac.hpp"
 
 #include <algorithm>
 #include <iostream>
+#include <limits>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -38,29 +41,9 @@ std::string expr_of(const std::vector<Entry>& pool, int idx, bool neg = false) {
         std::string s = u128_str(e.val.num);
         return neg ? ("-" + s) : s;
     }
-    if (e.op == '+') {
-        std::string L = expr_of(pool, e.li, neg);
-        std::string R = expr_of(pool, e.ri, false);
-        return neg ? ("(" + L + " - " + R + ")") : ("(" + L + " + " + R + ")");
-    }
-    if (e.op == '-') {
-        std::string L = expr_of(pool, e.li, neg);
-        std::string R = expr_of(pool, e.ri, false);
-        return neg ? ("(" + L + " + " + R + ")") : ("(" + L + " - " + R + ")");
-    }
-    if (e.op == 'D') {
-        std::string L = expr_of(pool, e.li, !neg);
-        std::string R = expr_of(pool, e.ri, false);
-        return neg ? ("(" + L + " - " + R + ")") : ("(" + L + " + " + R + ")");
-    }
-    if (e.op == '*') return "(" + expr_of(pool, e.li, neg) + " * " + expr_of(pool, e.ri, false) + ")";
-    if (e.op == '/') return "(" + expr_of(pool, e.li, neg) + " / " + expr_of(pool, e.ri, false) + ")";
-    if (e.op == '^') {
-        std::string s = "(" + expr_of(pool, e.li, false) + "^" + expr_of(pool, e.ri, false) + ")";
-        return neg ? ("-(" + s + ")") : s;
-    }
-    std::string s = "(" + expr_of(pool, e.li, false) + "^" + expr_of(pool, e.ri, true) + ")";
-    return neg ? ("-(" + s + ")") : s;
+    return render_binary(
+        e.op, neg, [&](bool negative) { return expr_of(pool, e.li, negative); },
+        [&](bool negative) { return expr_of(pool, e.ri, negative); });
 }
 
 struct RepdigitSolver {
@@ -76,10 +59,9 @@ struct RepdigitSolver {
         pool.reserve(600000);
         best.reserve(600000);
         auto add_entry = [&](const Frac& f, int cost, int li, int ri, char op) {
-            if (best.find(f) != best.end()) return;
             int idx = static_cast<int>(pool.size());
+            if (!best.try_emplace(f, idx).second) return;
             pool.push_back({f, cost, li, ri, op});
-            best.emplace(f, idx);
             by_cost[cost].push_back(idx);
         };
 
@@ -91,29 +73,21 @@ struct RepdigitSolver {
                     const Frac fv = pool[li].val;
                     for (int ri : by_cost[b]) {
                         const Frac gv = pool[ri].val;
-                        Frac r, p[2];
-                        bool ge;
-                        if (a <= b) {
-                            if (frac_add(fv, gv, r)) add_entry(r, k, li, ri, '+');
-                            if (frac_mul(fv, gv, r)) add_entry(r, k, li, ri, '*');
-                            if (frac_abs_diff(fv, gv, r, ge)) add_entry(r, k, li, ri, ge ? '-' : 'D');
-                        }
-                        if (frac_div(fv, gv, r)) add_entry(r, k, li, ri, '/');
-                        int pc = frac_pow(fv, gv, p);
-                        if (pc >= 1) add_entry(p[0], k, li, ri, '^');
-                        if (pc >= 2) add_entry(p[1], k, li, ri, 'P');
+                        combine_unordered(fv, gv, a <= b,
+                                          [&](const Frac& value, char op) { add_entry(value, k, li, ri, op); });
                     }
                 }
             }
             std::lock_guard<std::mutex> lk(g_io_mtx);
             std::cout << "  [d=" << d << "] k=" << k << ": new=" << by_cost[k].size()
-                      << ", total=" << pool.size() << "\n" << std::flush;
+                      << ", total=" << pool.size() << "\n"
+                      << std::flush;
         }
     }
 
     int lookup(const Frac& f, int& idx_out) const {
         auto it = best.find(f);
-        if (it == best.end()) return 999;
+        if (it == best.end()) return std::numeric_limits<int>::max();
         idx_out = it->second;
         return pool[idx_out].cost;
     }
@@ -143,13 +117,13 @@ struct RepdigitSolver {
                 if (cE < budget) {
                     int ai = -1;
                     int cA = lookup(cur, ai);
-                    if (cA + cE <= budget) {
+                    if (cA <= budget - cE) {
                         used_out = cA + cE;
                         expr_out = "(" + expr_of(pool, ai) + "^" + expr_of(pool, ei) + ")";
                         return true;
                     }
                     int cAi = lookup({cur.den, cur.num}, ai);
-                    if (cAi + cE <= budget) {
+                    if (cAi <= budget - cE) {
                         used_out = cAi + cE;
                         expr_out = "(" + expr_of(pool, ai) + "^" + expr_of(pool, ei, true) + ")";
                         return true;
@@ -264,8 +238,8 @@ struct RepdigitSolver {
                                 expr_out = "(" + expr_of(pool, xi) + "^" + sub_expr + ")";
                                 return true;
                             }
-                            if (Gt.num == Gx.den && Gt.den == Gx.num &&
-                                solve(make_frac(kt, kx), rem, sub_used, sub_expr)) {
+                            if (Gt.num == Gx.den && Gt.den == Gx.num
+                                && solve(make_frac(kt, kx), rem, sub_used, sub_expr)) {
                                 used_out = cX + sub_used;
                                 expr_out = "(" + expr_of(pool, xi) + "^(-" + sub_expr + "))";
                                 return true;
@@ -279,7 +253,7 @@ struct RepdigitSolver {
     }
 };
 
-}  // namespace
+} // namespace
 
 int main(int argc, char** argv) {
     int only_d = 0;
@@ -287,13 +261,27 @@ int main(int argc, char** argv) {
     int max_n = 15;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
-        if (a == "--d" && i + 1 < argc) only_d = std::stoi(argv[++i]);
-        else if (a == "--maxk" && i + 1 < argc) max_k = std::stoi(argv[++i]);
-        else if (a == "--maxn" && i + 1 < argc) max_n = std::stoi(argv[++i]);
+        if (a == "--d" && i + 1 < argc) {
+            only_d = positive_int(a, argv[++i]);
+            if (only_d > 9) {
+                std::cerr << "--d expects a digit in 1..9\n";
+                return 1;
+            }
+        } else if (a == "--maxk" && i + 1 < argc) max_k = positive_int(a, argv[++i]);
+        else if (a == "--maxn" && i + 1 < argc) max_n = positive_int(a, argv[++i]);
         else if (a == "--help" || a == "-h") {
             std::cout << "Usage: repdigits [--d 1..9] [--maxk K] [--maxn N]\n";
             return 0;
+        } else {
+            std::cerr << "Unknown option or missing value: " << a << "\n";
+            return 1;
         }
+    }
+
+    // Even 39 copies of 4 exceed the 128-bit range.
+    if (max_k > (only_d >= 1 && only_d <= 3 ? 39 : 38)) {
+        std::cerr << "The requested concatenations exceed 128 bits\n";
+        return 1;
     }
 
     auto run_digit = [&](int d) {
@@ -315,17 +303,18 @@ int main(int argc, char** argv) {
             std::lock_guard<std::mutex> lk(g_io_mtx);
             bool is_rec = (n == RECORD[d]);
             if (hit) {
-                std::cout << (is_rec ? "  [RECORD RECOVERED] " : "  [HIT] ")
-                          << "R(" << d << "," << n << ") = " << u128_str(R.num)
-                          << " [used=" << used << "/" << n << "]: " << expr << "\n" << std::flush;
+                std::cout << (is_rec ? "  [RECORD RECOVERED] " : "  [HIT] ") << "R(" << d << "," << n
+                          << ") = " << u128_str(R.num) << " [used=" << used << "/" << n << "]: " << expr << "\n"
+                          << std::flush;
             } else {
-                std::cout << (is_rec ? "  [RECORD NOT FOUND] " : "  [IMPOSSIBLE (u128-rat)] ")
-                          << "R(" << d << "," << n << ") = " << u128_str(R.num) << "\n" << std::flush;
+                std::cout << (is_rec ? "  [RECORD NOT FOUND] " : "  [IMPOSSIBLE (u128-rat)] ") << "R(" << d
+                          << "," << n << ") = " << u128_str(R.num) << "\n"
+                          << std::flush;
             }
         }
     };
 
-    if (only_d >= 1 && only_d <= 9) {
+    if (only_d != 0) {
         run_digit(only_d);
     } else {
         std::vector<std::thread> ths;

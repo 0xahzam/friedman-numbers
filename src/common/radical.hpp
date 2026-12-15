@@ -4,15 +4,16 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <numeric>
+#include <utility>
 #include <vector>
 
 namespace fn {
 
-inline constexpr u64 SMALL_PRIMES[] = {
-    2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71,
-    73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151,
-    157, 163, 167, 173, 179, 181, 191, 193, 197, 199
-};
+inline constexpr u64 SMALL_PRIMES[] = {2,   3,   5,   7,   11,  13,  17,  19,  23,  29,  31,  37,
+                                       41,  43,  47,  53,  59,  61,  67,  71,  73,  79,  83,  89,
+                                       97,  101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151,
+                                       157, 163, 167, 173, 179, 181, 191, 193, 197, 199};
 
 inline u64 mulmod64(u64 a, u64 b, u64 m) {
     return static_cast<u64>((static_cast<u128>(a) * b) % m);
@@ -35,7 +36,10 @@ inline bool is_prime64(u64 n) {
         if (n % p == 0) return false;
     }
     u64 d = n - 1, s = 0;
-    while ((d & 1) == 0) { d >>= 1; s++; }
+    while ((d & 1) == 0) {
+        d >>= 1;
+        s++;
+    }
     for (u64 a : {2ULL, 325ULL, 9375ULL, 28178ULL, 450775ULL, 9780504ULL, 1795265022ULL}) {
         if (a % n == 0) continue;
         u64 x = powmod64(a, d, n);
@@ -43,7 +47,10 @@ inline bool is_prime64(u64 n) {
         bool comp = true;
         for (u64 r = 1; r < s; ++r) {
             x = mulmod64(x, x, n);
-            if (x == n - 1) { comp = false; break; }
+            if (x == n - 1) {
+                comp = false;
+                break;
+            }
         }
         if (comp) return false;
     }
@@ -52,15 +59,13 @@ inline bool is_prime64(u64 n) {
 
 inline u64 pollard_rho64(u64 n) {
     if ((n & 1) == 0) return 2;
-    for (u64 c = 1; ; ++c) {
+    for (u64 c = 1;; ++c) {
         u64 x = 2, y = 2, d = 1;
-        auto f = [&](u64 v) {
-            return static_cast<u64>((static_cast<u128>(v) * v + c) % n);
-        };
+        auto f = [&](u64 v) { return static_cast<u64>((static_cast<u128>(v) * v + c) % n); };
         while (d == 1) {
             x = f(x);
             y = f(f(y));
-            d = gcd64(x > y ? x - y : y - x, n);
+            d = std::gcd(x > y ? x - y : y - x, n);
         }
         if (d != n) return d;
     }
@@ -68,7 +73,10 @@ inline u64 pollard_rho64(u64 n) {
 
 inline void factor64_rec(u64 n, std::vector<u64>& out) {
     if (n <= 1) return;
-    if (is_prime64(n)) { out.push_back(n); return; }
+    if (is_prime64(n)) {
+        out.push_back(n);
+        return;
+    }
     u64 d = pollard_rho64(n);
     factor64_rec(d, out);
     factor64_rec(n / d, out);
@@ -81,8 +89,7 @@ inline constexpr i128 I128_MIN_V = static_cast<i128>(u128(1) << 127);
 struct SFrac {
     i128 n;
     u128 d;
-    bool operator==(const SFrac& o) const { return n == o.n && d == o.d; }
-    bool operator<(const SFrac& o) const { return n != o.n ? n < o.n : d < o.d; }
+    auto operator<=>(const SFrac&) const = default;
 };
 
 inline SFrac make_sfrac(i128 n, u128 d) {
@@ -97,10 +104,9 @@ inline bool sfrac_add(const SFrac& a, const SFrac& b, SFrac& out) {
     if (mul_ov(da, b.d, den) || den > I128_MAX_U) return false;
     if (da > I128_MAX_U || db > I128_MAX_U) return false;
     i128 t1, t2, num;
-    if (__builtin_mul_overflow(a.n, static_cast<i128>(db), &t1) ||
-        __builtin_mul_overflow(b.n, static_cast<i128>(da), &t2) ||
-        __builtin_add_overflow(t1, t2, &num) ||
-        num == I128_MIN_V) {
+    if (__builtin_mul_overflow(a.n, static_cast<i128>(db), &t1)
+        || __builtin_mul_overflow(b.n, static_cast<i128>(da), &t2) || __builtin_add_overflow(t1, t2, &num)
+        || num == I128_MIN_V) {
         return false;
     }
     out = make_sfrac(num, den);
@@ -108,7 +114,10 @@ inline bool sfrac_add(const SFrac& a, const SFrac& b, SFrac& out) {
 }
 
 inline bool sfrac_mul(const SFrac& a, const SFrac& b, SFrac& out) {
-    if (a.n == 0 || b.n == 0) { out = {0, 1}; return true; }
+    if (a.n == 0 || b.n == 0) {
+        out = {0, 1};
+        return true;
+    }
     if (a.n == I128_MIN_V || b.n == I128_MIN_V) return false;
     u128 an = a.n < 0 ? static_cast<u128>(-a.n) : static_cast<u128>(a.n);
     u128 bn = b.n < 0 ? static_cast<u128>(-b.n) : static_cast<u128>(b.n);
@@ -120,18 +129,16 @@ inline bool sfrac_mul(const SFrac& a, const SFrac& b, SFrac& out) {
     return true;
 }
 
-// Positive multiplicative radical: prod_i p_i^{e_i} with sorted distinct primes p_i and e_i in Q \ {0}.
+// Positive multiplicative radical: prod_i p_i^{e_i} with sorted distinct factors p_i and e_i in Q \ {0}.
 struct Factor {
     u128 p;
     SFrac e;
-    bool operator==(const Factor& o) const { return p == o.p && e == o.e; }
-    bool operator<(const Factor& o) const { return p != o.p ? p < o.p : e < o.e; }
+    auto operator<=>(const Factor&) const = default;
 };
 
 struct Radical {
     std::vector<Factor> f;
-    bool operator==(const Radical& o) const { return f == o.f; }
-    bool operator<(const Radical& o) const { return f < o.f; }
+    auto operator<=>(const Radical&) const = default;
 };
 
 inline void factor_u128_into(u128 x, int sign, std::vector<Factor>& out) {
@@ -140,41 +147,36 @@ inline void factor_u128_into(u128 x, int sign, std::vector<Factor>& out) {
         if (static_cast<u128>(p) * p > x) break;
         if (x % p == 0) {
             i64 cnt = 0;
-            while (x % p == 0) { x /= p; cnt++; }
+            while (x % p == 0) {
+                x /= p;
+                cnt++;
+            }
             out.push_back({p, {sign * cnt, 1}});
         }
     }
     if (x <= 1) return;
-    if (x <= UINT64_MAX) {
-        std::vector<u64> ps;
-        factor64_rec(static_cast<u64>(x), ps);
-        std::sort(ps.begin(), ps.end());
-        for (size_t i = 0; i < ps.size(); ) {
-            size_t j = i;
-            while (j < ps.size() && ps[j] == ps[i]) j++;
-            out.push_back({ps[i], {sign * static_cast<i64>(j - i), 1}});
-            i = j;
+    i64 mult = sign;
+    if (x > UINT64_MAX) {
+        // Keep a large residual factor intact unless it is a perfect power.
+        Frac base;
+        u64 exponent;
+        minimal_base_power({x, 1}, base, exponent);
+        x = base.num;
+        mult *= static_cast<i64>(exponent);
+        if (x > UINT64_MAX) {
+            out.push_back({x, {mult, 1}});
+            return;
         }
-    } else {
-        i64 mult = 1;
-        for (u64 k = 2; k <= 127; ) {
-            u128 r;
-            if (exact_kth_root(x, k, r)) { x = r; mult *= static_cast<i64>(k); }
-            else k++;
-        }
-        if (x <= UINT64_MAX) {
-            std::vector<u64> ps;
-            factor64_rec(static_cast<u64>(x), ps);
-            std::sort(ps.begin(), ps.end());
-            for (size_t i = 0; i < ps.size(); ) {
-                size_t j = i;
-                while (j < ps.size() && ps[j] == ps[i]) j++;
-                out.push_back({ps[i], {sign * mult * static_cast<i64>(j - i), 1}});
-                i = j;
-            }
-        } else {
-            out.push_back({x, {sign * mult, 1}});
-        }
+    }
+
+    std::vector<u64> primes;
+    factor64_rec(static_cast<u64>(x), primes);
+    std::sort(primes.begin(), primes.end());
+    for (size_t i = 0; i < primes.size();) {
+        size_t j = i + 1;
+        while (j < primes.size() && primes[j] == primes[i]) ++j;
+        out.push_back({primes[i], {mult * static_cast<i64>(j - i), 1}});
+        i = j;
     }
 }
 
@@ -229,7 +231,10 @@ inline bool rad_mul_div(const Radical& a, const Radical& b, bool is_div, Radical
 }
 
 inline bool rad_pow_frac(const Radical& a, const Frac& b, bool neg_exp, Radical& out) {
-    if (b.num == 0) { out.f.clear(); return true; }
+    if (b.num == 0) {
+        out.f.clear();
+        return true;
+    }
     if (b.num > I128_MAX_U || b.den > I128_MAX_U) return false;
     SFrac sb = {neg_exp ? -static_cast<i128>(b.num) : static_cast<i128>(b.num), b.den};
     out.f.clear();
@@ -259,4 +264,4 @@ inline bool rad_to_frac(const Radical& r, Frac& out) {
     return true;
 }
 
-}  // namespace fn
+} // namespace fn

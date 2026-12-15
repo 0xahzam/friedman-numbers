@@ -1,123 +1,99 @@
-# New results and errata on Friedman numbers
+# Friedman numbers
 
-Exact-arithmetic searches on four Friedman number problems from Erich Friedman's [August 2000 *Math Magic*](https://erich-friedman.github.io/mathmagic/0800.html) page and [Unsolved Problem #4](https://erich-friedman.github.io/mathmagic/unsolved.html).
+A Friedman number has an arithmetic expression that uses its own digits exactly once. A *nice* Friedman number keeps the digits in order. For example, $127=-1+2^7$.
 
-Read the full 4-page write-up in [preprint/paper.pdf](preprint/paper.pdf) (LaTeX source in [preprint/build/paper.tex](preprint/build/paper.tex)).
+## Papers
 
-## Summary of results
+| Paper | LaTeX | Supporting work |
+| --- | --- | --- |
+| [Nice Friedmans have density 1 in bases 5 through 10](papers/density.pdf) | [density.tex](papers/build/density.tex) | [Finite calculation and independent audit](src/density/) |
+| [New results and errata on Friedman numbers](papers/errata.pdf) | [errata.tex](papers/build/errata.tex) | [Search results and corrections](results/) |
 
-### 1. 7-digit nice Friedman numbers
+## Reproduce the results
 
-A 128-bit exact rational search over all integers from 1,000,000 to 9,999,999 against [7digitnice.txt](https://erich-friedman.github.io/mathmagic/0800/7digitnice.txt) (3,591 entries) and [7digit.txt](https://erich-friedman.github.io/mathmagic/0800/7digit.txt) (114,455 entries) found:
+Run these commands at the repository root.
 
-- **129 new 7-digit nice Friedman numbers** omitted from `7digitnice.txt` ([results/7digitnice_additions_129.txt](results/7digitnice_additions_129.txt)).
-- **38 of those 129 are also missing from `7digit.txt`** ([results/7digit_additions_38.txt](results/7digit_additions_38.txt)), including:
-  - `1092592 = (109^2 - 5) * 92`
-  - `1285000 = (1 + 2^8) * 5000`
-  - `2091045 = 209 * (10^4 + 5)`
-  - `7022457 = 702^2 / (4 / 57)`
-  - `8066448 = 806 * ((6 + 4)^4 + 8)`
-- **27 floating-point rounding errors** in `7digitnice.txt` ([results/7digitnice_errata_27.txt](results/7digitnice_errata_27.txt)):
-  - **5 invalid entries** (`6835927`, `8397568`, `9765595`, `9765619`, `9765631`) whose published formulas are off by $6^{-8}$ or $9^{-7}$. Searches across 128-bit rationals, 4,096-bit rationals, and multiplicative radicals found no alternate nice expression (additive radicals and nested irrational exponents remain unchecked). All five remain valid non-nice Friedman numbers in `7digit.txt`.
-  - **22 valid numbers with broken formulas** (including `4782970..4782979` using $4^{(7^8)^{-2}} \ne 1$, `7529536` using $7^{5^{-512}} \ne 1$, `3764768`, and `9765625`), paired with exact nice replacements.
-- **Updated count:** `3,591 - 5 + 129 = 3,715` ([results/7digitnice_updated_3715.txt](results/7digitnice_updated_3715.txt)).
+| Command | What it does |
+| --- | --- |
+| `make papers` | Build both papers with pdfLaTeX. |
+| `make verify` | Check the published corrections and the 3,715 entries with Python. |
+| `make all` | Build the four C++20 [search programs](src/) in `build/`. |
+| `make test` | Run the solver self-tests, check the five disputed entries and run `make verify`. |
+| `make density-check` | Recompute the density table in Python using two recurrences. |
+| `make density-audit` | Compare all 54 cases against the independent C++ calculation. |
 
-In `7digitnice.txt`, 34 existing entries assume tight unary-minus precedence (`-a^b = (-a)^b`, as in `1310720 = (1+3)^(-1^0+7)*20`), whereas standard precedence reads `-a^b = -(a^b)`. Every formula contributed here wraps unary minus on powers as `-(a^b)`, so both conventions yield the same integer.
+Use Python 3.9 or later. Both [the formula verifier](src/verify.py) and [the density checker](src/density/check.py) use the standard library. The C++ searches need a C++20 compiler with 128-bit integers. The Makefile uses Clang. The [independent audit](src/density/audit.cpp) also needs GMP and pkg-config.
 
-### 2. 2-different-digit Friedman numbers
+## Density in bases 5 through 10
 
-On [0800.html](https://erich-friedman.github.io/mathmagic/0800.html), the sequence of Friedman numbers with exactly two distinct digits stops at `699966`. A 128-bit rational search over all 45 digit pairs gives all 7- and 8-digit terms in that domain ([results/two_digit_friedman_7_8.txt](results/two_digit_friedman_7_8.txt)): 1 seven-digit term and 13 eight-digit terms, of which 9 are nice.
+The proof uses integer intermediate values, exact divisions and positive integer exponents. Corollary 6 bounds the number of exceptions. The calculation in Section 6 supplies lower bounds for the count in Section 5. Lemma 4 explains why the same starting integer works at every depth.
 
-| Digits | N | Exact expression | Nice |
-| ---: | ---: | :--- | :---: |
-| 7 | `9999991` | `-9 + (9 + 1)^(9 - (9 + 9) / 9)` | No |
-| 8 | `11333311` | `(1 + 1 + 3 * 33)^3 * 11` | Yes |
-| 8 | `33999933` | `33 * (9 + (-9 / 9 + 93))^3` | Yes |
-| 8 | `83883883` | `(8 - 3) * 8^8 - (-3 + 8 + 8)^3` | Yes |
-| 8 | `84884444` | `-4 + (-4 + 8^4) * (8 + (8 + 4)^4)` | No |
-| 8 | `84884448` | `(-4 + 8^4) * (8 + (8 + 4)^(8 - 4))` | No |
-| 8 | `99999889` | `-999 / 9 + (9 + 9 - 8)^8` | No |
-| 8 | `99999919` | `9 * (-9 + (9 + 9 / 9)^(9 - 1) / 9)` | Yes |
-| 8 | `99999955` | `-9 * 5 + (99 + 9 / 9)^(9 - 5)` | No |
-| 8 | `99999988` | `(-9 - 99) / 9 + (9 + 9 - 8)^8` | Yes |
-| 8 | `99999989` | `-(9 + 9) / 9 + (9 + 9 / 9)^8 - 9` | Yes |
-| 8 | `99999991` | `9 - (9 + 9) + (9 + 9 / 9)^(9 - 1)` | Yes |
-| 8 | `99999995` | `(9 + 9 / 9)^9 / (9 + 9 / 9) - 5` | Yes |
-| 8 | `99999998` | `-99 / 9 + 9 + (9 + 9 / 9)^8` | Yes |
+Run `python3 src/density/check.py --base 10 --verbose` to inspect the nine decimal starting positions. Each row lists the left and right indices, the number of distinct affine pairs and four sums scaled by $10^{13}$. The checker takes the minimum of each column.
 
-### 3. Base-10 repdigit Friedman numbers
-
-Let $R(d, n)$ denote the $n$-digit repdigit of $d$'s. Using centroid-peeled meet-in-the-middle over 128-bit exact rationals (with fractional exponents and unary minus, omitting irrational intermediates and values at least $2^{128}$; see [results/repdigit_optimality.txt](results/repdigit_optimality.txt)):
-
-- No shorter repdigit exists below any of the 9 current records on [repdigits.html](https://erich-friedman.github.io/mathmagic/0800/repdigits.html).
-- Bruno Curfs' conjectured non-Friedman repdigit $R(3, 10) = 3333333333$ has no solution in this domain.
-- Bruno Curfs' $R(1, n)$ formula on `repdigits.html` is stated for $n > 12$, though it works at $n = 12$ too.
-
-| Digit $d$ | Current record $n$ | Table limit $K$ | Checked impossible (128-bit rationals) | Sanity check |
-| :---: | :---: | :---: | :---: | :--- |
-| 1 | 11 | 10 | $1 \le n \le 10$ | $R(1, 11)$ recovered |
-| 2 | 14 | 8 | $1 \le n \le 13$ | not run |
-| 3 | 9 | 8 | $1 \le n \le 8$ and $n = 10$ | $R(3, 9)$ recovered |
-| 4 | 15 | 9 | $1 \le n \le 14$ | $R(4, 15)$ recovered |
-| 5 | 10 | 8 | $1 \le n \le 9$ | $R(5, 10)$ recovered |
-| 6 | 16 | 9 | $1 \le n \le 15$ | not run |
-| 7 | 14 | 8 | $1 \le n \le 13$ | not run |
-| 8 | 14 | 8 | $1 \le n \le 13$ | not run |
-| 9 | 8 | 8 | $1 \le n \le 7$ | $R(9, 8) = 99999999$ recovered |
-
-### 4. 6-digit nice Friedman numbers (Unsolved Problem #4)
-
-Searching all 900,000 six-digit integers across 128-bit rationals, fractional exponents, symbolic multiplicative radicals, and intermediate powers above $2^{128}$ recovered all 541 entries in [6digitnice.html](https://erich-friedman.github.io/mathmagic/0800/6digitnice.html) with 0 missed and 0 new ([results/6digitnice_errata.txt](results/6digitnice_errata.txt)). Separate checks ruled out differences of two 3-digit powers above $2^{128}$, near-power roots $(a^k \pm d)^{1/q}$ for $d \le 99$, real additive radicals, and Gaussian or Eisenstein complex powers. This confirms Max Thrasher's completeness result on [Unsolved Problem #4](https://erich-friedman.github.io/mathmagic/unsolved.html) and matches [OEIS A080035](https://oeis.org/A080035) (3, 11, 93, and 541 terms of lengths 3 to 6; 648 total).
-
-- Rule variants: allowing leading zeros adds 0 numbers; allowing $0^0 = 1$ adds 1 number, `470600 = 4 * ((7 + 0)^6 + 0^0)` (absent from [6digit.txt](https://erich-friedman.github.io/mathmagic/0800/6digit.txt)).
-- Errata on `6digitnice.html`: `419904` reads `4 * (9 + 9 + 0)^4` and omits the digit `1` (fix: `4 * 1 * (9 + 9 + 0)^4`); `117644` appears before `117643`.
-- Errata on `0800.html`: the summary table still lists `530` six-digit nice Friedman numbers instead of `541`, and `114,445` seven-digit Friedman numbers instead of `114,455` (before the 38 additions above).
-
-## Method
-
-All searches enforce the standard rules: no leading zeros in multi-digit concatenations, no $0^0$, and unary minus allowed on any subexpression. Because every reachable value $v$ on a digit block appears with $-v$, the C++20 solvers store only unsigned reduced rationals $p/q \ge 0$ with $\gcd(p, q) = 1$ and $p, q < 2^{128}$, verify rational-valued fractional powers $(p/q)^{r/s}$ via exact integer $s$-th roots, and resolve top-level splits by meet-in-the-middle lookup. For 6-digit nice numbers and the 5 disputed 7-digit entries, a second solver represents irrational roots and powers above $2^{128}$ as exact prime factorizations $\prod p_i^{e_i}$ with $e_i \in \mathbb{Q}$.
-
-## Repository layout
-
-- `Makefile`: builds all C++20 solvers into `build/`, runs tests (`make test`), verifies all result files (`make verify`), and rebuilds the preprint (`make paper`).
-- `preprint/`: 4-page write-up ([paper.pdf](preprint/paper.pdf)), LaTeX source ([build/paper.tex](preprint/build/paper.tex)), and build instructions ([README.md](preprint/README.md)).
-- `results/`: verified additions, errata, repdigit bounds, two-digit terms, and the merged 3,715-entry 7-digit nice list.
-- `src/`:
-  - `common/frac.hpp`: shared unsigned 128-bit exact rational arithmetic, exact integer $k$-th roots, and minimal base-power decomposition.
-  - `common/radical.hpp`: shared symbolic prime-factorized multiplicative radicals (deterministic 64-bit Miller-Rabin and Pollard rho).
-  - `nice_7digit.cpp`: 7-digit nice Friedman audit (`--audit` over 1,000,000 to 9,999,999; `--radical` for 4 self-tests and the 5 disputed entries).
-  - `two_digit.cpp`: 7- and 8-digit Friedman numbers with 2 distinct digits (`--digits 7|8|both`).
-  - `repdigits.cpp`: centroid-peeled meet-in-the-middle solver for base-10 repdigits (`--d 1..9`, `--maxk`, `--maxn`).
-  - `nice_6digit.cpp`: 6-digit nice Friedman search (`--rat`, `--frac`, `--radical`, `--selftest`, `--lead0`, `--00`).
-  - `verify.py`: exact symbolic verifier checking all result files under both standard and tight unary-minus precedence, plus all 3,715 entries of `results/7digitnice_updated_3715.txt`.
-- `data/`: reference snapshots (`known_6digitnice.txt`, `7digitnice.txt`, `7digit.txt`) from Erich Friedman's site used by the verifier and solvers.
-
-## Verification and build
-
-Build all four C++20 solvers and run all fast checks (4 seven-digit radical self-tests, the 5 disputed 7-digit targets, 7 six-digit radical self-tests, and exact symbolic verification of all result files):
-
-```bash
-make all
-make test
+```text
+base 10  5633779256300 7744468157359 3295889706200 4512981390070   floor(10^6 W) = 1009268
 ```
 
-Verify all result files symbolically without compiling C++:
+State `(0,1)` gives all four minima and retains 269,697 pairs. Read inwards, the next digits are `975` on the left and `638` on the right. The first two right digits appear as `36` in written order. Both `x + (3 - 6)` and `(-9) + x + 6` give `x - 3`. The checker breaks the tie in total length by keeping the first expression, which uses fewer left digits.
 
-```bash
-make verify
+`make density-check` builds the affine pairs twice by removing either the outermost or the innermost operation. It compares the sets for each digit allocation and checks (5.1) with exact fractions. The two recurrences share block values and divisibility tests.
+
+`make density-audit` checks all 54 rows before taking minima. The C++ audit parses words with a `?` for the vacancy and represents each affine function by its values at zero and one. It uses GMP for block values and perfect powers, and a sieve for forbidden multipliers. Overflow checks guard the 64-bit counts. The audit writes `build/density-audit.txt`.
+
+## Search results
+
+The searches compare against [local copies](data/) of Erich Friedman's [Math Magic lists](https://erich-friedman.github.io/mathmagic/0800.html). Run the programs at the repository root so they can read those files.
+
+| Search | Command |
+| --- | --- |
+| Seven-digit nice numbers | `build/nice_7digit --audit` for the full range or `--radical` for the disputed entries |
+| Six-digit nice numbers | `build/nice_6digit --frac`, `--rat` for integer exponents, or `--radical` for multiplicative radicals |
+| Six-digit rule variants | `build/nice_6digit --lead0` for leading zeros or `--00` for $0^0=1$ |
+| Two distinct digits | `build/two_digit --digits both` or select `7` or `8` |
+| Repdigits | `build/repdigits --d 9 --maxk 8 --maxn 8` sets the digit, table size in digits and maximum length to check |
+
+The [rational arithmetic](src/common/frac.hpp) stores nonnegative reduced fractions and handles signs separately. It checks fractional powers by exact integer roots. The default rules allow unary minus and exclude leading zeros and $0^0$. The searches skip operations that overflow 128 bits. The [radical arithmetic](src/common/radical.hpp) can also represent products of factors raised to rational powers. Negative search results apply only within the stated limits.
+
+### Seven-digit nice numbers
+
+The [revised list](results/7digitnice_updated_3715.txt) has 3,715 entries. Starting with [3,591 entries](https://erich-friedman.github.io/mathmagic/0800/7digitnice.txt), we added [129 nice numbers](results/7digitnice_additions_129.txt) and removed five. Of the 129 additions, [38](results/7digit_additions_38.txt) were also missing from the [unrestricted list](https://erich-friedman.github.io/mathmagic/0800/7digit.txt). One example is $1092592=(109^2-5)\times 92$.
+
+Of the [27 incorrect formulas](results/7digitnice_errata_27.txt), 22 have exact replacements. For the other five, the rational and multiplicative radical searches found no nice expression. All five have unrestricted solutions. Additive radicals and nested irrational exponents remain open for these cases.
+
+The verifier checks both conventions for unary minus. In the original list, 34 formulas require `-a^b` to mean `(-a)^b`. New formulas write `-(a^b)` when the minus applies to the power.
+
+### Six-digit nice numbers
+
+The search recovered all 541 numbers on the [six-digit list](https://erich-friedman.github.io/mathmagic/0800/6digitnice.html), in agreement with [OEIS A080035](https://oeis.org/A080035) and Max Thrasher's result for [Problem 4](https://erich-friedman.github.io/mathmagic/unsolved.html). Leading zeros added none. Allowing $0^0=1$ added $470600=4\times((7+0)^6+0^0)$. The [errata](results/6digitnice_errata.txt) cover the missing digit in the formula for 419904, the list order and the summary counts.
+
+### Two distinct digits and repdigits
+
+The search over all 45 digit pairs found [one seven-digit term and 13 eight-digit terms](results/two_digit_friedman_7_8.txt). Nine keep their digits in order.
+
+The [repdigit search](results/repdigit_optimality.txt) found no shorter example for any of the [nine records](https://erich-friedman.github.io/mathmagic/0800/repdigits.html) and no solution for Bruno Curfs' conjectured exception, 3333333333, within the rational search limits. The results file gives the table sizes and lengths checked for each digit.
+
+## Building the papers
+
+Run `make papers/density.pdf` or `make papers/errata.pdf` to build one paper. Use `make -B papers` to rebuild both. The [LaTeX sources](papers/build/) share [paperstyle.sty](papers/build/paperstyle.sty), adapted from *Depositing More Should Not Earn Less* under the [Apache 2.0 license](papers/build/paperstyle.LICENSE). Temporary files go to `build/papers/`.
+
+Both papers use pdfLaTeX with Latin Modern, the AMS packages, microtype, geometry, booktabs, array, enumitem, xcolor, hyperref, bookmark, parskip, etoolbox and caption.
+
+## Citations
+
+```bibtex
+@misc{Khan:NiceFriedmans2026,
+  author = {Ahzam Khan},
+  title = {{Nice Friedmans have density 1 in bases 5 through 10}},
+  howpublished = {Preprint, \url{https://github.com/0xahzam/friedman-numbers/blob/main/papers/density.pdf}},
+  year = {2026},
+  month = {December}
+}
+
+@misc{Khan:FriedmanNumbers2026,
+  author = {Ahzam Khan},
+  title = {{New results and errata on Friedman numbers}},
+  howpublished = {\url{https://github.com/0xahzam/friedman-numbers}},
+  year = {2026},
+  month = {December}
+}
 ```
-
-Rebuild `preprint/paper.pdf` from LaTeX (see [preprint/README.md](preprint/README.md)):
-
-```bash
-make paper
-```
-
-## References
-
-- Erich Friedman, [Problem of the Month (August 2000): Friedman numbers](https://erich-friedman.github.io/mathmagic/0800.html)
-- Erich Friedman, [Unsolved Problems from Math Magic (Problem #4)](https://erich-friedman.github.io/mathmagic/unsolved.html)
-- Erich Friedman, [6-digit nice Friedman numbers](https://erich-friedman.github.io/mathmagic/0800/6digitnice.html)
-- Erich Friedman, [7-digit nice Friedman numbers](https://erich-friedman.github.io/mathmagic/0800/7digitnice.txt) and [7-digit Friedman numbers](https://erich-friedman.github.io/mathmagic/0800/7digit.txt)
-- Erich Friedman, [Repdigit Friedman numbers](https://erich-friedman.github.io/mathmagic/0800/repdigits.html)
-- OEIS [A080035](https://oeis.org/A080035) (Nice Friedman numbers)

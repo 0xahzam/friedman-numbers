@@ -1,23 +1,9 @@
-\documentclass[11pt]{article}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,mathtools}
-\usepackage{booktabs,array}
-\usepackage{microtype}
-\usepackage{enumitem}
-\usepackage{xcolor}
-\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\documentclass[11pt,a4paper]{article}
+\usepackage{paperstyle}
 \usepackage{bookmark}
 
 \newcommand{\efurl}[2]{\href{https://erich-friedman.github.io/mathmagic/#1}{\texttt{#2}}}
 \newcommand{\oeisA}[1]{\href{https://oeis.org/#1}{OEIS~#1}}
-
-\setlist[enumerate]{itemsep=3pt,topsep=5pt}
-\setlist[itemize]{itemsep=3pt,topsep=5pt}
-\emergencystretch=2em
-\clubpenalty=10000
-\widowpenalty=10000
 
 \hypersetup{
   pdftitle={New results and errata on Friedman numbers},
@@ -53,7 +39,8 @@ All solvers, verified data files, and the verifier are available at \url{https:/
 
 \section{7-digit nice Friedman numbers}
 
-A 128-bit rational search over all integers from 1,000,000 to 9,999,999 against \efurl{0800/7digitnice.txt}{7digitnice.txt} (3,591 entries) and \efurl{0800/7digit.txt}{7digit.txt} (114,455 entries) found 129 omitted 7-digit nice Friedman numbers (\texttt{7digitnice\_additions\_129.txt}).
+We searched all integers from 1,000,000 to 9,999,999 using 128-bit rationals.
+Comparison with \efurl{0800/7digitnice.txt}{7digitnice.txt} (3,591 entries) and \efurl{0800/7digit.txt}{7digit.txt} (114,455 entries) revealed 129 omitted 7-digit nice Friedman numbers (\texttt{7digitnice\_additions\_129.txt}).
 Thirty-eight of these are also absent from \efurl{0800/7digit.txt}{7digit.txt} (Table~\ref{tab:new38} and \texttt{7digit\_additions\_38.txt}).
 Removing the 5 invalid entries below brings the 7-digit nice total from 3,591 to 3,715.
 
@@ -89,6 +76,7 @@ $N$ & Exact nice expression & $N$ & Exact nice expression \\
 \end{tabular}
 \end{table}
 
+\keepheadingspace{6\baselineskip}
 Twenty-seven published formulas in \efurl{0800/7digitnice.txt}{7digitnice.txt} fail under exact evaluation.
 Floating-point arithmetic rounded small negative powers such as $6^{-8}$ and $9^{-7}$ to $0$, and nested powers such as $4^{7^{-16}}$ and $7^{5^{-512}}$ to $1$.
 For 5 of these numbers, searches across 128-bit rationals, 4,096-bit rationals, and multiplicative radicals found no alternate nice expression, though additive radicals and nested irrational exponents remain unchecked (Table~\ref{tab:fp5}).
@@ -113,6 +101,7 @@ $N$ & Published formula & Exact value & Error \\
 \end{tabular}
 \end{table}
 
+\keepheadingspace{16\baselineskip}
 \begin{table}[ht!]
 \centering
 \caption{The 22 broken formulas in \efurl{0800/7digitnice.txt}{7digitnice.txt} and exact replacements (Part B of \texttt{7digitnice\_errata\_27.txt}).}
@@ -149,7 +138,8 @@ Table~\ref{tab:twodig} lists the 14 solutions: 1 seven-digit term and 13 eight-d
 \centering
 \caption{All 7- and 8-digit Friedman numbers with 2 distinct digits within 128-bit rationals.}
 \label{tab:twodig}
-\scriptsize
+\footnotesize
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}rlc@{\hspace{1.2em}}rlc@{}}
 \toprule
 $N$ & Exact expression & Nice & $N$ & Exact expression & Nice \\
